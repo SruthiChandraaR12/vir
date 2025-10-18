@@ -1,0 +1,184 @@
+installation kvm and creation of virtual instances
+
+steps:
+
+check CPU support if 1 or more proceed ->  egrep -c 'lm' /proc/cpuinfo
+
+check  64 bit support -> uname -a
+
+install steps: 
+		sudo apt-cache search qemu-kvm
+		
+		sudo apt-get install qemu-kvm
+		
+		sudo apt-get install libvirt-bin
+
+		sudo apt-get install bridge-utils qemu-system virt-manager
+      check :
+         ls /etc/libvirt/
+     if no dir:
+          sudo mkdir -p /etc/libvirt
+          sudo nano /etc/libvirt/libvirtd.conf
+
+[
+sudo apt install libvirt-clients
+sudo systemctl start libvirtd
+sudo apt install libvirt-daemon-system libvirt-clients virt-manager
+
+]
+
+configure libvirtd
+
+		sudo nano /etc/libvirt/libvirtd.conf
+
+
+modify or add lines
+
+		listen_addr = "0.0.0.0" 
+		unix_sock_group = "libvirt" 
+		unix_sock_ro_perms = "0777"
+		unix_sock_rw_perms = "0777"
+		unix_sock_dir = "/var/run/libvirt"
+		auth_unix_ro = "none" 
+		auth_unix_rw = "none"
+
+verify virtualisation services
+		virsh list
+		virsh
+		version
+		nodeinfo
+
+don't close the terminal
+
+inside  your vm their will be virtual machine manager [as terminal]
+
+open if shows QEMU/KVM-NOT Connected
+
+go to terminal back - give ctrl c
+
+steps to connect do below
+
+		sudo systemctl start libvirtd
+		sudo systemctl enable libvirtd
+		sudo systemctl status libvirtd 
+
+go and check still shows not connect do below
+
+		sudo systemctl restart libvirtd
+		sudo systemctl restart virtlogd
+		virt-manager
+
+then it will be connected
+
+go browser & type -> cirros-0.5.1-x86_64-disk.img -> select first link GitHub (Index of/0.5.1) move inside -> search cirros-0.5.1-x86_64-disk.img -> download
+
+in virtual machine manager -> top click file -> create new virtal machine
+
+select import existing disk image -> give forward
+
+click browse -> then select cirros-0.5.1-x86_64-disk.img from download
+
+move forward -> then forward
+
+change generic to -> cirros -> finssh 
+
+then vm  will be boot
+
+
+--------------------------------------------
+
+creating new vm from iso
+
+
+steps:
+	virt-manager
+	
+	dd if=/dev/zero of=Sparse.qcow2 bs=1M count=1 seek=10240
+
+	sudo wget http://old-releases.ubuntu.com/releases/16.04.6/ubuntu-16.04.6-server-amd64.iso
+
+	sudo qemu-img create -f qcow2 /home/tce/Downloads/ubuntu16.qcow2 20G
+
+now go to virtual  machine manager
+
+click file -> select new virtual machine -> then select (local install media..)
+
+click forward
+
+select browse-> browselocal -> ubuntu-16.04.6-server-amd64.iso then forward -> forward
+
+select or create custom storage
+ 
+click manage -> select ubuntu16.qcow2 -> forward -> finsh
+
+
+------
+
+install OS in vm
+
+English is shown -> press enter
+
+install ubuntu server is shown -> press enter
+
+select language -> English by up or bottom arrow -> press enter
+
+select your location -> India by up or bottom arrow -> press enter
+
+if no option shown -> press enter
+
+configure keyboard -> English(US) ->press enter
+
+some loading will happen automatically (100 % loading happens)
+
+set hostname will shown -> press enter
+
+set username and password  and continue by press enter
+
+password will be verified again
+
+set time zone -> select yes and then press enter
+
+select  Guided - use entire disk -> press enter
+
+confirm write changes to disk   -> press enter 
+
+select yes -> press enter
+
+-> select OpenSSH server then completed installation
+
+----------------------
+
+{..resize a disk image (if needed optional)
+
+	qemu-img resize ubuntu-server.qcow2 +5G
+	Adds 5 GB to the current image size
+
+convert disk image format using qemu-img
+	qemu-img convert -O vpc input.qcow2 output.vhd -p..} extra
+
+	
+----------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			

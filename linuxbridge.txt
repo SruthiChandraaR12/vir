@@ -1,0 +1,17 @@
+
+Linux Bridge............
+
+sudo -s
+apt install bridge-utils
+brctl addbr br-cloud
+brctl addif br-cloud enp0s3
+ifconfig enp0s3 0
+ifconfig br-cloud 10.0.2.15 netmask 255.255.255.0
+route add default gw 10.0.2.15 dev br-cloud
+ip a
+route -n
+brctl show
+
+............................
+
+

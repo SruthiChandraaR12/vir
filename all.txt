@@ -1,0 +1,353 @@
+EX-2:VM-VM VM-HOST
+1.bridged adapter (vm-vm)
+2.ip a
+3.open another vm put that adres in that vm
+4.(vm-host)
+NAT adapter(network settings)
+open cmd and ping the ip of vm in host.
+//////////////////////////////////////////////////////////////////////////
+
+
+
+EX-3 COLD MIGRATION
+
+1. First check  java --version
+2. sudo apt install default-jdk -y
+3. nano javac filename.java
+4.(some print statement)
+5 javac filename.java
+6.java filename
+7.then power off the machine and go out and file-> export -> enable two checkbox  and click finish
+8.after export tehn import same file (ova in your filefiolder)
+9.then run the new machine ..there compile the java file .
+
+//////////////////////////////////////////////////////////////////////////
+
+EXP:4(live migration)
+xen server
+/////////////////////////////////////////////////////////////////////////
+EXP:5 (KVM)
+egrep -c '(vmx|svm)' /proc/cpuinfo
+uname -a
+lsmod | grep kvm
+sudo apt update
+sudo apt install qemu-kvm libvirt-daemon-system libvirt-clients
+systemctl status libvirtd
+virsh list
+virsh console
+virsh version
+virsh nodeinfo
+virt-manager
+
+vmm open
+right click qemu ->new
+import exising ->https://download.cirros-cloud.net/0.5.1/(dik img dwld pananum)
+path select and cirros ->forward....
+THEN LOGIN last
+
+exp:5b:(KVM CREATE IMAGES)
+
+1. VMM->QEMU -->LOCAL INSTALL MEDIA(https://releases.ubuntu.com/16.04/
+2.DWNLD THE SERVERI386.ISO
+3.USE ISO IAMGE
+4.2048 MB
+5.run the cmd:
+qemu-img create -f qcow2 ubuntu_vm.qcow2 10G
+
+6.select or create  custom storage (manage la click this qcow2)
+7.name it and click finish
+
+
+image resizing:
+sudo qemu-img resize ubuntu_vm.qcow2 +10G
+qemu-ig info ubuntu_vm.qcow2
+
+
+image conversion:
+qemu-img convert -0 vdi ubuntu_vm.qcow2 ubuntu_vm.vdi -p
+qemu-img convert -0 vpc ubuntu_vm.qcow2 ubuntu_vm.vdi -p
+
+
+
+
+
+//////////////////////////////////
+
+exn :6 transfer of files from one vm to another vm
+
+
+1)SHARED FOLDER
+
+1. Create 2 vm's ->settings->shared folder ->path of folder want to share on both vm's
+2.On first vm
+//guest aditions
+sudo apt update
+sudo apt install virtualbox-guest-utils -y
+sudo mkdir /mnt/foldname
+sudo mount -t vboxsf vmshare /mnt/vmshare
+ls /mnt/vmshare
+
+check with another vm:
+vm1:
+cd /media/sf_foldername
+sudo usermod -aG vboxsf username
+cd /media/sf_foldername
+ls
+nano 'l.txt'
+write something
+vm2:
+acces those files created in vm1
+
+
+2.FTP METHOD:(host-onlyadapter)
+
+sudo apt update && sudo apt install vsftpd -y
+sudo nano /etc/vsftpd.conf
+
+
+listen=YES
+write_enable=YES
+pasv_enable=YES
+pasv_min_port=40000
+pasv_max_port=40100
+allow_writeable_chroot=YES
+
+
+uncomment
+chroot_local_user=YES
+listen_ipv6=NO//modify 
+
+sudo adduser ftpuser
+sudo mkdir /home/ftpuser/uploads
+sudo chown ftpuser:ftpuser /home/ftpuser/uploads
+///ftp through firewall
+sudo ufw allow 20/tcp
+sudo ufw allow 21/tcp
+sudo ufw allow 40000:40100/tcp
+sudo ufw enable
+
+
+sudo systemctl restart vsftpd
+sudo systemctl enable vsftpd
+sudo systemctl status vsftpd
+
+//test file
+su - ftpuser
+cd uploads
+echo "Hello from FTP server" > test.txt
+cat test.txt
+
+exit
+
+
+on VM2:
+ftp <VM1_IP_address>
+cd uploads
+get test.txt
+
+ftp <VM1_IP_address>
+cd uploads
+put client.txt
+bye
+
+VM1:
+ls /home/ftpuser/uploads
+
+
+
+
+4.NFS(FILE SHARE)
+SERVER
+sudo apt update
+sudo apt install nfs-kernel-server nfs-common -y
+sudo mkdir -p /srv/nfs_share
+sudo chmod 777 /srv/nfs_share
+sudo mkdir -p /srv/nfs_share
+sudo chmod 777 /srv/nfs_share
+sudo nano /etc/exports
+
+/srv/nfs_share   192.168.56.101(rw,sync,no_subtree_check)
+sudo exportfs -a
+sudo systemctl restart nfs-kernel-server
+sudo exportfs -v
+
+
+CLIENT)
+sudo mkdir -p /mnt/nfs_client
+sudo mount <server_IP>:/srv/nfs_share /mnt/nfs_client
+DF -H
+
+cd /mnt/nfs_client
+echo "Hello from client" | sudo tee testfile.txt
+cat /srv/nfs_share/testfile.txt
+
+
+
+5.ssh
+sudo apt update
+sudo apt install openssh-server -y
+sudo systemctl status ssh
+sudo systemctl start ssh
+sudo systemctl enable ssh
+
+client
+ssh username@192.168.56.100
+scp /path/to/localfile username@192.168.56.100:/path/to/destination
+
+
+
+
+
+
+//////////////////////////////////////////////////////////////////////////////
+
+opensatck
+sudo apt update && sudo apt upgrade -y
+sudo adduser stack
+sudo su
+echo "stack ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/stack
+apt-get install git sudo
+
+su - stack
+git clone https://opendev.org/openstack/devstack
+cd devstack
+nano local.conf
+[[local|localrc]]
+ADMIN_PASSWORD=admin
+DATABASE_PASSWORD=admin
+RABBIT_PASSWORD=admin
+SERVICE_PASSWORD=admin
+
+
+./stack.sh
+
+http://<your-machine-ip>/dashboard
+Login to Horizon Dashboard.
+
+Go to Project → Compute → Instances.
+
+Click Launch Instance.
+
+Fill in details:
+
+Instance Name: myVM
+
+Source: Choose a boot image (e.g., cirros or ubuntu)
+
+Flavor: Choose a size (e.g., m1.tiny)
+
+Network: Select a network (default: private)
+
+Click Launch Instance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+NETWORK VIRTUALIZATION
+1.BRIDGE:
+
+sudo apt update
+sudo apt install bridge-utils -y
+sudo ip link add name br0 type bridge
+sudo ip addr add 192.168.10.1/24 dev br0
+sudo ip link set br0 up
+ip link
+sudo ip link set ens33 master br0
+brctl show
+
+network
+openv 
+
+suo apt update
+suo apt install openswitch-switch -y
+sudo systemctl start openvswitch-switch
+sudo systemctl enable openvswitch-switch
+Sudo systemctl status openswitch-switch
+sudo ovs-vsctl add-br ovs-br0
+sudo ovs-vsctl add-port ovs-br0 enp0s3
+sudo ovs-vsctl show
+
+
+
+Storage virtualization:
+sudo fdisk -l
+sudo pvdisplay (name override ->sudo vgremove vgname,sudo pvremove pvname)
+sudo lvdisplay
+sudo vgdisplay
+sudo pvcreate /dev/sdb
+sudo pvcreate -ff /dev/sdb
+sudo vgcreate my_vg /dev/sdb
+sudo lvcreate -L 5G -n my_vol my_vg
+sudo mkfs.ext4 /dev/my_vg/my_vol
+sudo mkdir /mnt/my_storage
+sudo mount /dev/my_vg/my_vol /mnt/my_storage
+df -h
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//////////////////////////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+NETWORK AND STORAGE VIRTUALIZATION

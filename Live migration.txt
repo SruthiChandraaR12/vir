@@ -1,0 +1,24 @@
+Live migration.............
+
+open xen center
+
+Click Add New Server -> Give IP address,username and password(for Both the servers)
+
+Right Click on a server and select New VM, Select Template (ubuntu pangolin 64) – Click Next
+
+Name the VM with your Reg No -> next
+
+select iso->there select ubuntu iso -> next
+
+select server
+
+click finish->vm created
+
+Right click on the VM created and select Move VM,Select the Server and click Move
+
+in server check whether the vm moved
+
+
+
+
+

@@ -1,0 +1,80 @@
+Creation of VM: 
+ 
+1. Open Hyper-V Manager, right-click on WD-116, select New > Virtual Machine, and click Next in 
+the wizard. 
+2. Enter a name for the virtual machine and click Next. 
+3. Select Generation 1 and click Next. 
+4. Assign Startup Memory (e.g., 2048 MB, depending on available space) and click Next. 
+5. If no Virtual Switch is available in the Configure Networking step, create one manually: 
+
+Open Hyper-V Manager Dashboard and click on WD-116. In the Actions panel, select 
+Virtual Switch Manager. 
+ Choose External and click Create Virtual Switch. 
+Enter a name (e.g., tce-virtual switch). 
+Click Apply and then OK to save. 
+ 
+6. Return to the VM creation wizard, go to Configure Networking, and now select the newly created 
+switch (tce-virtual switch), then click Next. 
+7. For Connect Virtual Hard Disk, select Use an existing virtual hard disk, choose ubuntu22.04.vhd, 
+and click Next. 
+8. Review the summary and click Finish. 
+9. The VM has been successfully created 
+10. To start the VM, go to Hyper-V Manager, select the created VM, right-click on it, and choose 
+Start.  
+11. VM started successfully.
+
+Powershell commands for Hyper-V: 
+
+1. Return a list of Hyper-V commands
+
+get-command -module hyper-v | Out-GridView
+
+2.To learn more about a command 
+
+get-help get-vm
+
+3.To display all VMs:
+
+get-vm
+
+4.To list only running VMs: 
+
+get-vm | where {$_.State -eq 'Running'}
+
+5.To list only powered-off VMs: 
+
+get-vm | where {$_.State -eq 'Off'}
+
+6.Start a specific VM:
+
+Start-VM -Name <VM-Name>
+
+7. Start all powered-off VMs: 
+
+Get-VM | where {$_.State -eq 'Off'} | Start-VM
+
+8.Stop all running VMs: 
+
+Get-VM | where {$_.State -eq 'Running'} | Stop-VM
+
+9.To create a checkpoint (snapshot) of a VM:
+
+Get-VM -Name <VM-Name> | Checkpoint-VM -SnapshotName <SnapShot_Name>
+
+10.Create a New Virtual Machine
+
+$VMName = "tce-hyperv-2"
+
+$VM = @{
+    Name = $VMName
+    MemoryStartupBytes = 2147483648
+    Generation = 2
+    NewVHDPath = "C:\Virtual Machines\$VMName\$VMName.vhdx"
+    NewVHDSizeBytes = 53687091200
+    BootDevice = "VHD"
+    Path = "C:\Virtual Machines\$VMName"
+    SwitchName = "tce-virtual_switch"
+}
+
+New-VM @VM
+

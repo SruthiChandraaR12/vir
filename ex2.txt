@@ -1,0 +1,18 @@
+VM-Native ping :
+
+in windows cmd : ipconfig (will get ipv4)
+in vm -> settings->network->adapter 1->Host only adapter
+in cmd : ip a
+
+in wndows cmd : ping (window's ipv4)
+
+VM-VM ping.......
+
+VM 1 ->right click->clone(full clone)
+
+Both the vms : network->adapter 1->host only adapter
+
+cmd  : ip a (for both vm)
+
+VM1 : ping<ip of vm2>
+VM2 :ping<ip of vm1> 

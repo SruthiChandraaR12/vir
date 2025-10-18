@@ -1,0 +1,130 @@
+Ex no 9: Network Virtualization - OpenVswitch and Linux bridge
+
+Linux Bridge – Method 1 (Persistent, via /etc/network/interfaces):
+
+cmd => sudo apt update
+cmd => sudo apt install bridge-utils -y
+
+cmd => ip a 
+Note your ip address and interface
+interface is like = enp0s3
+ip address is inside enp0s3 > inet - 10.0.2.15
+ 
+cmd => ip route
+Note gateway and netmask
+Gateway → the number after default via
+→ here: 10.0.2.2
+Network address & netmask → the line like 10.0.2.0/24
+/24 means netmask = 255.255.255.0
+
+cmd => sudo nano /etc/network/interfaces
+Open file and add below lines (adjust IP, gateway, interface name):
+
+auto lo
+iface lo inet loopback
+
+# Physical network interface
+allow-hotplug enp0s3	# -- your network Interface 
+iface enp0s3 inet manual	# -- your network Interface 
+
+# Bridge interface (static IP)
+auto br-cloud
+iface br-cloud inet static
+    address 10.0.2.15	# -- your network IP Address
+    netmask 255.255.255.0	# -- your Netmask
+    gateway 10.0.2.2	# -- your Gateway
+    bridge_ports enp0s3		# -- your network Interface 
+   
+
+
+Restart network:
+cmd => sudo systemctl restart networking
+
+verify br-cloud is showing
+cmd => ip a
+
+cmd => sudo apt install net-tools
+cmd => route -n
+
+cmd => brctl show
+
+
+
+Linux Bridge – Method 2 (Temporary, via commands):
+
+cmd => sudo -s
+cmd => apt install bridge-utils
+cmd => brctl addbr br-cloud
+
+Change with your actual interface name like enp0s3 
+cmd => brctl addif br-cloud enp0s3
+cmd => ifconfig enp0s3 0
+
+Change your ip address - 10.0.2.15
+cmd => ifconfig br-cloud 10.0.2.15 netmask 255.255.255.0
+cmd => route add default gw 10.0.2.15 dev br-cloud
+
+verify br-cloud is showing
+cmd => ip a
+
+cmd => sudo apt install net-tools
+cmd => route -n
+
+cmd => brctl show
+
+
+Open vSwitch (OVS) Setup:
+
+If u have done the above 2 methods Linux bridge do this:
+	Restart the VM
+	cmd => sudo nano /etc/network/interfaces
+	Paste below lines (change according to your interface name like enp0s3)
+
+	auto lo
+	iface lo inet loopback
+
+	auto enp0s3
+	iface enp0s3 inet dhcp
+	
+	cmd => sudo systemctl restart networking
+
+1. Install OVS
+cmd => sudo apt update
+cmd => sudo apt install openvswitch-switch -y
+
+2. Start OVS service
+cmd => sudo systemctl start openvswitch-switch
+cmd => sudo systemctl enable openvswitch-switch
+cmd => sudo systemctl status openvswitch-switch
+
+3. Create an OVS bridge
+sudo ovs-vsctl add-br ovs-br0
+
+4. Add an interface to the bridge(change according to your interface name like enp0s3)  
+sudo ovs-vsctl add-port ovs-br0 enp0s3
+
+5. Check OVS bridge
+sudo ovs-vsctl show
+
+
+
+
+
+
+After completing the experiment, stop Open vSwitch to prevent it from causing any interference with further experiments. and also reset the interfaces
+
+cmd => sudo systemctl stop openvswitch-switch
+cmd => sudo systemctl disable openvswitch-switch
+
+Reset /etc/network/interfaces
+cmd => sudo nano /etc/network/interfaces
+
+auto lo
+iface lo inet loopback
+
+auto enp0s3
+iface enp0s3 inet dhcp
+
+cmd => sudo systemctl restart networking
+
+

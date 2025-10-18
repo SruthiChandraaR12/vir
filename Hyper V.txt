@@ -1,0 +1,63 @@
+Hyper V............
+
+On the Windows desktop, select the Start button and type Windows PowerShell.
+Right-click on Windows PowerShell and select Run as administrator.
+
+a)Display list of existing versions
+
+Get-Module -Name Hyper-V -ListAvailable (or) Get-Module Hyper-V -ListAvailable
+
+b)Install equired version
+
+Remove-Module Hyper-V
+Import-Module Hyper-V -RequiredVersion 1.1
+Get-Module Hyper-V
+
+c)Enable Hyper-V
+
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+
+d)run the script
+
+New-VM -Name DemoVM
+-Path C:\
+-NewVHDPath C:\DemoVM\DemoVM_OS.vhdx
+NewVHDSizeBytes 2GB
+-Generation 2
+-MemoryStartupBytes 1GB
+-SwitchName DemoSwitch
+
+e)Check in Hyper-V Manager to verify whether the VM has been actually created
+
+f)Set-VM -Name DemoVM
+-ProcessorCount 2
+-DynamicMemory 
+-MemoryMinimumBytes 256MB
+-MemoryStartupBytes 512MB
+-MemoryMaximumBytes 1024MB
+
+After opening the VM settings, you can verify that the changes have been adopted.
+
+f)Start the VM
+
+Start-VM -VMName “Kali Linux” -Passthru | Get-VM
+
+g)Stop-VM -VMName "Kali Linux" -Save
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

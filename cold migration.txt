@@ -1,0 +1,14 @@
+cold migration..........
+
+click the vm->file->export->choose the vm there
+vm gets saved in a folder -> copy and put it in the network
+from the network on another system->copy and put it in a folder
+then in virtual box->file-> import->browse the folder and select the copied vm
+
+sudo apt update
+sudo apt install default-jdk
+java -version
+nano Helloworld.java
+javac Helloworld.java
+java Helloworld
+

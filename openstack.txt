@@ -1,0 +1,30 @@
+EXP-7:
+Devstack works well with python 3.9/3.8
+sudo apt update
+sudo apt install software-properties-common -y
+sudo add-apt-repository ppa:deadsnakes/ppa -y
+sudo apt update
+sudo apt install python3.9 python3.9-venv python3.9-dev -y
+python3.9 --version
+
+sudo -i
+adduser stack
+echo "stack ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+apt-get install sudo git
+su - stack
+git clone https://opendev.org/openstack/devstack -b stable/2024.1
+cd devstack
+
+nano local.conf
+file content:
+[[local|localrc]]
+ADMIN_PASSWORD=admin
+DATABASE_PASSWORD=ADMIN_PASSWORD
+RABBIT_PASSWORD=ADMIN_PASSWORD
+SERVICE_PASSWORD=ADMIN_PASSWORD
+HOST_IP=<YOUR_VM'S_IP>
+PYTHON3_VERSION=3.9
+disable_service etcd3
+
+./stack.sh
+In browser, http://<ip Address>

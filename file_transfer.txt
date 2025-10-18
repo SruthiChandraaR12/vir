@@ -1,0 +1,261 @@
+Experiment 5:  Transfer of files from One VM To Another
+
+Clone vm1 
+Right click > clone > give name and dropdown choose Generate new Mac Addresses for all network adapters > Next 
+Clone type > Full clone > Click Finish
+SO there will be two vm
+
+Network for both vm: Bridged Adapter  (Adapter 1)
+NAT (Adapter 2)
+
+---------------------------------------------------------------------------------------------------------------------------------
+      
+
+1.VirtualBox Shared Folders
+
+Network for both vm: Bridged Adapter  (Adapter 1)
+NAT (Adapter 2)
+
+1. Create a folder on D in windows D:/ShareFile
+2.Open Virtualbox > Select VM > Settings > Go to Shared Folders > In that there will be folder icon with a plus sign > Click that
+3.Give folder path D:/ShareFile and enable Auto-Mount > Click Ok
+4. Install Guest Addition on both VMs
+
+Start both Vm
+ Go to the Devices menu on the VM's top menu bar and click Insert Guest Additions CD image.
+In vm terminal  run
+sudo apt install build-essential dkms perl linux-headers-$(uname -r)  
+sudo sh /media/$USER/VBox_GAs_7.1.10/VBoxLinuxAdditions.run
+
+(or)
+
+Go to Linux Files > Left panel > Go to VBox_GAs_7.1.0 > There will be a option as run software > click run 
+
+if dpkg error occurs run follow cmds:
+     sudo rm /var/lib/dpkg/lock-frontend 
+     sudo rm /var/lib/dpkg/lock
+
+After installation of VBox_LinuxAdditions run below cmd for both VM's
+sudo reboot
+
+In VM1:
+Access the Shared Folder: 
+    sudo -i
+    cd /media/sf_ShareFile
+    touch file.txt
+    echo "Hello" > file.txt
+    cat file.txt
+
+In VM2:
+Access the shared folder:
+    sudo -i
+    cd /media/sf_ShareFile
+    cat file.txt
+    echo "Hello from VM2" >> file.txt
+
+In VM1:
+    inside /media/sf_ShareFile location as root user 
+    cat file.txt
+
+Changes are Reflected...
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+2.  Network File System NFS method
+
+
+Network for both vm: Bridged Adapter  (Adapter 1)
+NAT (Adapter 2)
+
+On both Vm's
+
+Install NFS Packages
+sudo apt update 
+sudo apt install nfs-kernel-server nfs-common 
+
+if error as lock :
+
+[
+sudo rm /var/lib/dpkg/lock-frontend
+sudo rm /var/lib/dpkg/lock
+sudo rm /var/cache/apt/archives/lock
+sudo dpkg --configure -asudo 
+]
+
+On VM1: 
+sudo mkdir -p /srv/nfsshare 
+sudo chown nobody:nogroup /srv/nfsshare 
+sudo chmod 777 /srv/nfsshare
+
+ Configure NFS Exports on VM1 
+
+Get vm1 and vm2 ip:
+   ip a 
+Note the ip
+
+In VM1:
+   
+    sudo nano /etc/exports 
+add this line 
+    /srv/nfsshare <VM2_IP>(rw,sync,no_subtree_check) 
+Save and exit
+
+    sudo exportfs -ra 
+    sudo systemctl restart nfs-kernel-server 
+    sudo ufw allow from <VM1_IP> to any port nfs
+
+In VM2:
+
+sudo mkdir -p /mnt/nfs_vm1 
+sudo mount <VM1_IP>:/srv/nfsshare /mnt/nfs_vm1
+cd /mnt/nfs_vm1 
+echo "Hello from VM2" > testfile.txt
+
+In VM1:
+
+cat /srv/nfsshare/testfile.txt
+cd /srv/nfsshare
+echo "Edited by VM1" >> testfile.txt
+
+In VM2:
+cat /srv/nfsshare/testfile.txt
+
+Changes will be reflected
+
+---------------------------------------------------------------------------------------------------------------------------------
+
+3.Secure Shell / Secure Copy Protocol (SSH/SCP)
+
+Network for both vm: Bridged Adapter  (Adapter 1)
+NAT (Adapter 2)
+
+1. Get both vm ip
+VM1 - ip a
+VM2 - ip a
+Note both ip
+
+2.Install ssh in both VM's
+
+     sudo apt update 
+     sudo apt install openssh-server
+     sudo systemctl start ssh 
+     sudo systemctl status ssh
+
+In VM1:
+  
+     touch fileshare.txt
+     realpath fileshare.txt
+     echo "Hello from vm1" > fileshare.txt
+Run this command according to you system info
+     scp <file's_realpath> <VM2_UserName>@<VM2_IP>:/<Destination_PATH>
+eg:
+     scp /home/tce/fileshare.txt tce@<VM2_IP>:/home/tce
+    provide the password of vm2 if the cmd asks password
+
+In VM2:
+
+    ls
+    cat fileshare.txt
+The files has been successfully transferred
+
+    echo "Edited by vm2" >> fileshare.txt
+    scp /home/ce/fileshare.txt tce@<VM1_IP>:/home/tce
+
+Go to VM1:
+    cat fileshare.txt
+
+Changes are Reflected....
+
+----------------------------------------------------------------------------------------------------------------------------
+
+ 4.  File Transfer Protocol (FTP)
+
+Network for both vm: Bridged Adapter  (Adapter 1)
+NAT (Adapter 2)
+ 
+Start both VM
+
+1. Get both vm ip
+VM1 - ip a
+VM2 - ip a
+Note both ip
+
+Go to VM1:
+
+      sudo apt update 
+      sudo apt install vsftpd -y
+      sudo systemctl enable --now vsftpd 
+      sudo nano /etc/vsftpd.conf
+   
+Uncomment these lines
+local_enable=YES 
+write_enable=YES
+ 
+         Save and exit
+
+        sudo systemctl restart vsftpd
+
+Go to VM2:
+
+        sudo apt install ftp -y
+        touch file.txt
+        echo "Hello from VM2" >> file.txt
+        ftp <VM1_ip>
+                  enter uname and password of vm1
+                  put file.txt
+
+Go to VM1:
+       
+         ls
+         cat file.txt 
+
+File transferred successfully
+ 
+       echo "Edited by vm1" >> file.txt
+
+Go to VM2:
+
+        in the exising ftp session
+                 get file.txt
+        exit ftp session
+  
+       cat file.txt
+
+Changes are reflected......
+
+---------------------------------------------------------------------------------------------------------------------------------
+      
+    5. Hypertext Transfer Protocol (HTTP):
+
+Network for both vm: Bridged Adapter  (Adapter 1)
+NAT (Adapter 2)
+ 
+Start both VM
+
+1. Get vm ip
+VM1 - ip a
+
+Go to VM1:
+    
+      mkdir httpfileshare
+      cd httpfileshare
+      touch httpfile.txt
+      echo "hello from vm1" > httpfile.txt
+      python3 -m http.server 8080
+
+Go to VM2:
+  
+      wget http://<VM1_IP>:8080/httpfile.txt
+      cat httpfile.txt
+
+File transferred successfully....
+
+---------------------------------------------------------------------------------------------------------------------------------
+      
+
+
+
+
+
+
+

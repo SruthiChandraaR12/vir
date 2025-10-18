@@ -1,0 +1,25 @@
+Storage..........
+
+1.	In VirtualBox, select your VM and click Settings
+2.	Go to Storage
+3.	Click on Controller: SATA
+4.	Click the Add Hard Disk icon (+ symbol)
+5.	Choose Create new disk > Allot size > Click Finish
+
+in vm terminal...........
+
+sudo -s
+fdisk -l
+pvdisplay
+vgdisplay
+lvdisplay
+pvcreate /dev/sdb  
+vgcreate ubuntu-vg /dev/sdb
+lvcreate -L 10G -n ubuntu-lv ubuntu-vg
+mkfs.ext4 /dev/ubuntu-vg/ubuntu-lv
+mkdir /mnt/lvm-demo
+mount /dev/ubuntu-vg/ubuntu-lv /mnt/lvm-demo
+lvresize --size +12G ubuntu-vg/ubuntu-lv
+df -h
+resize2fs /dev/mapper/ubuntu--vg-ubuntu--lv
+df -h
